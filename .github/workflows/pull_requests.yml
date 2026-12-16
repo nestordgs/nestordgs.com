@@ -20,7 +20,7 @@ jobs:
       - name: Node setup
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
-          node-version: 20
+          node-version: 22
           cache: "npm"
           cache-dependency-path: infra/package-lock.json
 
@@ -32,6 +32,10 @@ jobs:
         working-directory: infra
         run: |
           npm run test
+
+      - name: Validate CDK synthesis
+        working-directory: infra
+        run: npx --no-install cdk synth --no-lookups --quiet
 
   TestingWebsite:
     runs-on: ubuntu-latest
