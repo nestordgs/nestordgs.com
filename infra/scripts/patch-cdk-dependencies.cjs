@@ -5,7 +5,7 @@ const path = require('node:path')
 
 const root = path.resolve(__dirname, '..')
 // aws-cdk-lib bundles these packages, so npm overrides cannot replace its copies.
-// Keep the bundled modules aligned with the patched root versions after install.
+// Preserve bundled versions that already include the security fixes.
 const dependencies = [
   { name: 'brace-expansion', minimumVersion: '5.0.12' },
   { name: 'minimatch', minimumVersion: '11.0.8' },
@@ -34,6 +34,7 @@ for (const { name, minimumVersion } of dependencies) {
   const target = path.join(root, 'node_modules', 'aws-cdk-lib', 'node_modules', name)
 
   if (!fs.existsSync(source) || !fs.existsSync(target)) continue
+  if (isAtLeast(readPackageVersion(target), minimumVersion)) continue
 
   const sourceVersion = readPackageVersion(source)
   if (!isAtLeast(sourceVersion, minimumVersion)) {
